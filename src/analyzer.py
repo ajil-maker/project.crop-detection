@@ -264,3 +264,72 @@ def analyze_outliers(features, crops, rainfall):
             "normal_rows": np.flatnonzero(normal_rows)
         }
     }
+
+import numpy as np
+
+
+def fit_cobb_douglas_ols(yield_values, fertilizer_per_area, rainfall):
+    
+    yield_arr = np.asarray(yield_values, dtype=float)
+    fert_arr = np.asarray(fertilizer_per_area, dtype=float)
+    rain_arr = np.asarray(rainfall, dtype=float)
+
+    arrays = [yield_arr, fert_arr, rain_arr]
+
+    if any(arr.ndim != 1 for arr in arrays):
+        raise ValueError("All inputs must be one-dimensional arrays.")
+
+    if any(arr.shape != yield_arr.shape for arr in arrays):
+        raise ValueError("All input arrays must have the same length.")
+
+    if not all(np.all(np.isfinite(arr)) for arr in arrays):
+        raise ValueError("All inputs must contain only finite values.")
+
+    # Log-transformation requires strictly positive values
+    valid_mask = (yield_arr > 0) & (fert_arr > 0) & (rain_arr > 0)
+    valid_rows = int(np.sum(valid_mask))
+    excluded_non_positive = int(yield_arr.size - valid_rows)
+
+    if valid_rows < 3:
+        raise ValueError(
+            "At least 3 strictly positive rows are required to fit the model."
+        )
+
+    # Log-transform variables
+    log_y = np.log(yield_arr[valid_mask])
+    log_fert = np.log(fert_arr[valid_mask])
+    log_rain = np.log(rain_arr[valid_mask])
+
+    # Design matrix: [1, log(Fertilizer/ha), log(Rainfall)]
+    X = np.column_stack((np.ones(valid_rows, dtype=float), log_fert, log_rain))
+
+    # Ordinary Least Squares via np.linalg.lstsq
+    coefficients, _, rank, _ = np.linalg.lstsq(X, log_y, rcond=None)
+    b0, b1, b2 = coefficients
+
+    # Predictions and residuals via matrix product (@)
+    log_y_pred = X @ coefficients
+    residuals = log_y - log_y_pred
+
+    # Coefficient of determination (R^2)
+    ss_res = float(np.sum(residuals ** 2))
+    ss_tot = float(np.sum((log_y - np.mean(log_y)) ** 2))
+
+    if ss_tot == 0.0:
+        raise ValueError("Total sum of squares is zero; R-squared is undefined.")
+
+    r_squared = 1.0 - (ss_res / ss_tot)
+
+    return {
+        "intercept_b0": float(b0),
+        "fertilizer_elasticity_b1": float(b1),
+        "rainfall_elasticity_b2": float(b2),
+        "returns_to_scale": float(b1 + b2),
+        "r_squared": float(r_squared),
+        "valid_rows": valid_rows,
+        "excluded_non_positive_rows": excluded_non_positive,
+        "matrix_rank": int(rank),
+        "valid_mask": valid_mask,
+        "log_y_pred": log_y_pred,
+        "residuals": residuals,
+    }
