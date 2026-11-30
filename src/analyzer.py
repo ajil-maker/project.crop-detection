@@ -441,10 +441,7 @@ def _flatten_col(col) -> str:
 
 
 def analyze_discretization_and_pivots(df: pd.DataFrame) -> dict:
-    """
-    Q8: Discretize continuous predictors and seasons, build State-by-Season
-    pivot tables with marginal totals, and summarize risk/distribution patterns.
-    """
+   
     work = df.copy()
 
    
@@ -488,7 +485,6 @@ def analyze_discretization_and_pivots(df: pd.DataFrame) -> dict:
     )
 
     
-    # -------------------------------------------------------------------------
     pivot_flat = pivot_raw.copy()
     pivot_flat.columns = [
         "overall_mean_yield" if col == ("All", "") else f"{_flatten_col(col)}_mean_yield"
@@ -508,9 +504,7 @@ def analyze_discretization_and_pivots(df: pd.DataFrame) -> dict:
         .round(3)
     )
 
-    # -------------------------------------------------------------------------
-    #
-    # -------------------------------------------------------------------------
+ 
     print("\n=== Q8: State-by-Season Mean Yield Pivot Table (Rice & Coconut) ===")
     print(pivot_flat.to_string())
 
@@ -570,10 +564,7 @@ def rank_agricultural_inputs_via_melt(
     top_n: int = 5,
     value_vars: list[str] | None = None,
 ) -> dict[str, pd.DataFrame]:
-    """
-    Q9: Reshape wide agricultural input metrics into tidy long format via pd.melt()
-    and extract the top N states with the highest input usage per crop and input type.
-    """
+   
     if value_vars is None:
         value_vars = ["Fertilizer_kg", "Pesticide_kg", "Area_ha"]
 
@@ -591,9 +582,6 @@ def rank_agricultural_inputs_via_melt(
         .sum(min_count=1)
     )
 
-    # -------------------------------------------------------------------------
-    
-    # -------------------------------------------------------------------------
     melted_df = pd.melt(
         state_crop_totals,
         id_vars=["State", "Crop"],
@@ -602,7 +590,7 @@ def rank_agricultural_inputs_via_melt(
         value_name="Input_Value",
     ).dropna(subset=["Input_Value"])
 
-    # -------------------------------------------------------------------------
+   
    
     top_states = (
         melted_df.set_index("State")
@@ -617,9 +605,9 @@ def rank_agricultural_inputs_via_melt(
     top_states = top_states[["Crop", "Input_Type", "Rank", "State", "Input_Value"]]
 
   
-    # -------------------------------------------------------------------------
+
     print(f"\n=== Q9: Top {top_n} States by Agricultural Input Usage per Crop ===")
-    # Show a clean preview (e.g., top 15 rows) or filter to key crops if the dataset has 50+ crops
+ 
     print(top_states.head(15).to_string(index=False))
 
     peak_per_input = (
