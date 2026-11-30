@@ -6,14 +6,14 @@ import numpy as np
 import plotly.express as px
 
 
-# Q12: Interactive Plotly Dashboard
+
 def create_dashboard(df):
 
     os.makedirs("reports", exist_ok=True)
 
     data = df.copy()
 
-    # Calculate fertilizer and pesticide intensity
+   
     data["Fertilizer_Intensity"] = (
         data["Fertilizer"] / data["Area"].replace(0, np.nan)
     )
@@ -34,7 +34,7 @@ def create_dashboard(df):
     if data.empty:
         raise ValueError("No valid data available for dashboard")
 
-    # Prepare dashboard data
+   
     columns = [
         "Crop", "State", "Crop_Year", "Yield",
         "Fertilizer_Intensity", "Pesticide_Intensity"
@@ -44,7 +44,7 @@ def create_dashboard(df):
         data[columns].to_json(orient="records")
     )
 
-    # Initial charts using Plotly Express
+
     trend = (
         data.groupby("Crop_Year", as_index=False)["Yield"]
         .mean()
@@ -100,7 +100,7 @@ def create_dashboard(df):
         data["Pesticide_Intensity"].max()
     )
 
-    # Dashboard HTML
+   
     html = """
     <!DOCTYPE html>
     <html>
@@ -354,7 +354,7 @@ def create_dashboard(df):
     </html>
     """
 
-    # Insert data and charts into HTML
+
     html = html.replace(
         "__DATA__", json.dumps(records)
     )
@@ -371,7 +371,6 @@ def create_dashboard(df):
         "__MAX_PESTICIDE__", str(max_pesticide)
     )
 
-    # Save dashboard
     output_file = "reports/interactive_dashboard.html"
 
     with open(output_file, "w", encoding="utf-8") as file:
