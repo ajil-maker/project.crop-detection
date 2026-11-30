@@ -161,7 +161,7 @@ def validate_row(row: Dict[str, str]) -> Dict[str, object]:
 
     production = _parse_float(row.get(COL_PROD), COL_PROD)
 
-    # --- Identifiers ---
+  
     crop = _clean_str(row.get(COL_CROP))
     state = _clean_str(row.get(COL_STATE))
     if not crop:
@@ -169,12 +169,12 @@ def validate_row(row: Dict[str, str]) -> Dict[str, object]:
     if not state:
         raise ValueError("State is missing")
 
-    # --- Optional numeric fields: blank stays blank (never faked as 0) ---
+
     fertilizer = _opt_float(row.get(COL_FERT), COL_FERT)
     pesticide = _opt_float(row.get(COL_PEST), COL_PEST)
     rainfall = _opt_float(row.get(COL_RAIN), COL_RAIN)
 
-    # --- Yield: keep the original if valid, otherwise derive it ---
+  
     yield_val = _opt_float(row.get(COL_YIELD), COL_YIELD)
     if yield_val is None:
         yield_val = production / area  # safe: area > 0 is guaranteed above
@@ -201,7 +201,7 @@ def read_and_validate(
     corrupt = 0
 
     try:
-        # utf-8-sig silently strips a BOM if Excel added one
+       
         with open(csv_path, newline="", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
 
@@ -326,7 +326,6 @@ class AgriEfficiencyAuditor:
                 "No data loaded. Call load_from_csv(path) first."
             )
 
-    # -- loading -------------------------------------------------------
     def load_from_csv(self, path: str) -> "AgriEfficiencyAuditor":
        
         records: List[Dict[str, object]] = []
@@ -359,7 +358,7 @@ class AgriEfficiencyAuditor:
         self.__is_loaded = True
         return self
 
-    # -- internals -----------------------------------------------------
+   
     def __crop_rows(self, crop: str) -> List[Dict[str, object]]:
        
         name = _clean_str(crop).lower()
@@ -369,7 +368,7 @@ class AgriEfficiencyAuditor:
             raise ValueError(f"Invalid crop: {crop!r}")
         return rows
 
-    # -- analysis ------------------------------------------------------
+   
     def compute_yield_elasticity(
         self, crop: str = "Rice", per_area: bool = False
     ) -> float:
