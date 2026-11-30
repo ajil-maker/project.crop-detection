@@ -23,7 +23,6 @@ def main():
     print(" INDIAN CROP YIELD PIPELINE")
     print("================================")
 
-    # Q1 and Q2: Data ingestion and cleaning
     print("\nSTEP 1: Data Ingestion")
 
     clean_path = run_ingestion(
@@ -38,7 +37,7 @@ def main():
     print("Rows:", len(df))
     print("Columns:", len(df.columns))
 
-    # Q3-Q5: Feature engineering and outlier analysis
+    
     print("\nSTEP 2: Feature Engineering")
 
     features = derive_features(
@@ -58,7 +57,7 @@ def main():
         df["Annual_Rainfall"]
     )
 
-    # Q6: Cobb-Douglas analysis
+ 
     print("\nSTEP 4: Cobb-Douglas Analysis")
 
     fit_cobb_douglas_ols(
@@ -67,17 +66,17 @@ def main():
         df["Annual_Rainfall"]
     )
 
-    # Q7: South Indian crop audit
+    
     print("\nSTEP 5: South Indian Crop Audit")
 
     audit_south_indian_crops(df)
 
-    # Q8: Discretization and pivot analysis
+    
     print("\nSTEP 6: Discretization and Pivot Analysis")
 
     analyze_discretization_and_pivots(df)
 
-    # Q9: Agricultural input ranking
+   
     print("\nSTEP 7: Agricultural Input Ranking")
 
     rank_df = df.copy()
@@ -88,12 +87,11 @@ def main():
 
     rank_agricultural_inputs_via_melt(rank_df)
 
-    # Q10 and Q11: Static visualizations
     print("\nSTEP 8: Static Visualizations")
 
     visualize_data(df)
 
-    # Q12: Interactive dashboard
+    
     print("\nSTEP 9: Interactive Dashboard")
 
     create_dashboard(df)
