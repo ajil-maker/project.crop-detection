@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 
-# Q10: Fertilizer vs Yield Regression
+
 def plot_fertilizer_yield(df):
 
     data = df.copy()
@@ -74,7 +74,6 @@ def plot_fertilizer_yield(df):
     print("Fertilizer coefficient:", beta[1])
 
 
-# Q11: Year-by-State Median Yield Heatmap
 def plot_state_heatmap(df):
 
     heatmap_data = df.pivot_table(
@@ -104,7 +103,7 @@ def plot_state_heatmap(df):
     print("Q11 heatmap completed!")
 
 
-# Q11: Fertilizer Efficiency Boxplot
+
 def plot_fertilizer_efficiency(df):
 
     data = df.copy()
@@ -277,10 +276,10 @@ def visualize_data(df):
     plt.savefig("reports/figures/correlation_heatmap.png")
     plt.close()
 
-    # 7. Q10 Matplotlib
+   
     plot_fertilizer_yield(df)
 
-    # 8. Q11 Seaborn heatmap
+   
     plot_state_heatmap(df)
 
     # 9. Q11 Seaborn boxplot
